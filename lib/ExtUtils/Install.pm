@@ -37,7 +37,7 @@ ExtUtils::Install - install files from here to there
 =cut
 
 our $VERSION = '2.22';  # <-- do not forget to update the POD section just above this line!
-$VERSION = eval $VERSION;
+$VERSION =~ tr/_//d;
 
 =pod
 
