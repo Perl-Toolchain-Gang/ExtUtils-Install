@@ -96,21 +96,21 @@ END { ok(chdir $startdir, "Return to where we started"); }
     my $fakepath = File::Spec->catdir('auto', $fakedir);
     ok( mkpath($fakepath), "Able to create directory $fakepath for testing" );
 
-    ok(open(PACKLIST, '>', File::Spec->catfile($fakepath, '.packlist')),
+    ok(open(my $PACKLIST, '>', File::Spec->catfile($fakepath, '.packlist')),
         "Able to open .packlist for writing");
-    print PACKLIST 'list';
-    close PACKLIST;
+    print $PACKLIST 'list';
+    close $PACKLIST;
 
-    ok(open(FAKEMOD, '>', File::Spec->catfile($fakepath, 'FakeMod.pm')),
+    ok(open(my $FAKEMOD, '>', File::Spec->catfile($fakepath, 'FakeMod.pm')),
         "Able to open FakeMod.pm for writing");
 
-    print FAKEMOD <<'FAKE';
+    print $FAKEMOD <<'FAKE';
 package FakeMod;
 our $VERSION = '1.1.1';
 1;
 FAKE
 
-    close FAKEMOD;
+    close $FAKEMOD;
 
     my $fake_mod_dir = File::Spec->catdir(cwd(), $fakepath);
     {

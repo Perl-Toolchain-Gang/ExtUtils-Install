@@ -7,26 +7,9 @@ our $Relocations;
 our $VERSION = '2.22';
 $VERSION = eval $VERSION;
 
-# Used for generating filehandle globs.  IO::File might not be available!
-my $fhname = "FH1";
-
 =begin _undocumented
 
 =over
-
-=item mkfh()
-
-Make a filehandle. Same kind of idea as Symbol::gensym().
-
-=cut
-
-sub mkfh() {
-    no strict;
-    local $^W;
-    my $fh = \*{$fhname++};
-    use strict;
-    return($fh);
-}
 
 =item __find_relocations
 
@@ -111,8 +94,7 @@ sub read($;$) {
         $packfile = $self->{packfile};
     }
     Carp::croak("No packlist filename specified") if (! defined($packfile));
-    my $fh = mkfh();
-    open($fh, "<$packfile") || Carp::croak("Can't open file $packfile: $!");
+    open(my $fh, '<', $packfile) || Carp::croak("Can't open file $packfile: $!");
     $self->{data} = {};
     my ($line);
     while (defined($line = <$fh>)) {
@@ -146,8 +128,7 @@ sub write($;$) {
         $packfile = $self->{packfile};
     }
     Carp::croak("No packlist filename specified") if (! defined($packfile));
-    my $fh = mkfh();
-    open($fh, ">$packfile") || Carp::croak("Can't open file $packfile: $!");
+    open(my $fh, '>', $packfile) || Carp::croak("Can't open file $packfile: $!");
     foreach my $key (sort(keys(%{$self->{data}}))) {
         my $data = $self->{data}->{$key};
         if ($Config{userelocatableinc}) {

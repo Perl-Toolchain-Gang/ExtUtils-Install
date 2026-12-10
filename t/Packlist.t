@@ -5,11 +5,9 @@ BEGIN {
     unshift @INC, 't/lib';
 }
 
-use Test::More tests => 35;
+use Test::More tests => 33;
 
 BEGIN { use_ok( 'ExtUtils::Packlist' ); }
-
-is( ref(ExtUtils::Packlist::mkfh()), 'GLOB', 'mkfh() should return a FH' );
 
 # new calls tie()
 my $pl = ExtUtils::Packlist->new();
@@ -77,8 +75,6 @@ eval { ExtUtils::Packlist::write({}, 'eplist') };
 my $file_is_ready = $@ ? 0 : 1;
 ok( $file_is_ready, 'write() can write a file' );
 
-local *IN;
-
 SKIP: {
     skip('cannot write files, some tests difficult', 3) unless $file_is_ready;
 
@@ -107,10 +103,9 @@ SKIP: {
     eval { ExtUtils::Packlist::write($pl, 'eplist') };
     is( $@, '', 'write() should normally succeed' );
     is( $pl->{packfile}, 'eplist', 'write() should set packfile name' );
-
-    $file_is_ready = open(IN, 'eplist');
 }
 
+$file_is_ready = open(my $IN, '<', 'eplist');
 
 eval { ExtUtils::Packlist::read({}) };
 like( $@, qr/^No packlist filename/, 'read() should croak without packfile' );
@@ -124,13 +119,13 @@ like( $@, qr/^Can't open file/, 'read() should croak with bad packfile name' );
 # and more read() tests
 SKIP: {
     skip("cannot open file for reading: $!", 5) unless $file_is_ready;
-    my $file = do { local $/ = <IN> };
+    my $file = do { local $/ = <$IN> };
 
     like( $file, qr/single\n/, 'key with value should be available' );
     like( $file, qr!/\./abc\n!, 'key with no value should also be present' );
     like( $file, qr/hash.+baz=bup/, 'key with hash value should be present' );
     like( $file, qr/hash.+foo=bar/, 'second embedded hash value should appear');
-    close IN;
+    close $IN;
 
     eval{ ExtUtils::Packlist::read($pl, 'eplist') };
     is( $@, '', 'read() should normally succeed' );
@@ -162,18 +157,6 @@ is( ExtUtils::Packlist::packlist_file({ packfile => 'pl' }), 'pl',
     'packlist_file() should fetch packlist from passed hash' );
 is( ExtUtils::Packlist::packlist_file($pl), 'eplist',
     'packlist_file() should fetch packlist from ExtUtils::Packlist object' );
-
-my $w  = 0;
-BEGIN {
-    # Call mkfh at BEGIN time, to make sure it does not trigger "Used
-    # once" warnings.
-    $SIG{__WARN__} = sub { ++$w; warn $_[0] };
-    ExtUtils::Packlist::mkfh();
-}
-INIT {
-    is $w, undef, '[perl #107410] no warnings from BEGIN-time mkfh';
-    delete $SIG{__WARN__};
-}
 
 END {
     1 while unlink qw( eplist );

@@ -92,9 +92,9 @@ ok( -r 'install-test/lib/perl/Big/Dummy.pm',    '  .pm file installed' );
 ok(!-r 'install-test/lib/perl/Big/Dummy.SKIP',  '  ignored .SKIP file' );
 ok( -r 'install-test/packlist',                 '  packlist exists' );
 
-open(PACKLIST, 'install-test/packlist' );
-my %packlist = map { chomp;  ($_ => 1) } <PACKLIST>;
-close PACKLIST;
+open(my $PACKLIST, '<', 'install-test/packlist' );
+my %packlist = map { chomp;  ($_ => 1) } <$PACKLIST>;
+close $PACKLIST;
 
 # On case-insensitive filesystems (ie. VMS), the keys of the packlist might
 # be lowercase. :(
@@ -119,9 +119,9 @@ ok( -r 'install-test/lib/perl/Big/Dummy.pm', '  UNINST=1 preserved same' );
 
 
 chmod 0644, 'blib/lib/Big/Dummy.pm' or die $!;
-open(DUMMY, ">>blib/lib/Big/Dummy.pm") or die $!;
-print DUMMY "Extra stuff\n";
-close DUMMY;
+open(my $DUMMY, ">>", "blib/lib/Big/Dummy.pm") or die $!;
+print $DUMMY "Extra stuff\n";
+close $DUMMY;
 
 
 # Test UNINST=0 does not remove other versions in other dirs.
