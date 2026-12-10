@@ -32,25 +32,25 @@ is( ExtUtils::Packlist::FETCH($pl, 'foo'), 'bar', 'check FETCH()' );
 
 # test FIRSTKEY and NEXTKEY
 SKIP: {
-	$pl->{data}{bar} = 'baz';
-	skip('not enough keys to test FIRSTKEY', 2)
-      unless keys %{ $pl->{data} } > 2;
+    $pl->{data}{bar} = 'baz';
+    skip('not enough keys to test FIRSTKEY', 2)
+        unless keys %{ $pl->{data} } > 2;
 
-	# get the first and second key
-	my ($first, $second) = keys %{ $pl->{data} };
+    # get the first and second key
+    my ($first, $second) = keys %{ $pl->{data} };
 
-	# now get a couple of extra keys, to mess with the hash iterator
-	my $i = 0;
-	for (keys %{ $pl->{data} } ) {
-		last if $i++;
-	}
+    # now get a couple of extra keys, to mess with the hash iterator
+    my $i = 0;
+    for (keys %{ $pl->{data} } ) {
+        last if $i++;
+    }
 
-	# finally, see if it really can get the first key again
-	is( ExtUtils::Packlist::FIRSTKEY($pl), $first,
-		'FIRSTKEY() should be consistent' );
+    # finally, see if it really can get the first key again
+    is( ExtUtils::Packlist::FIRSTKEY($pl), $first,
+        'FIRSTKEY() should be consistent' );
 
-	is( ExtUtils::Packlist::NEXTKEY($pl), $second,
-		'and NEXTKEY() should also be consistent' );
+    is( ExtUtils::Packlist::NEXTKEY($pl), $second,
+        'and NEXTKEY() should also be consistent' );
 }
 
 
@@ -80,35 +80,35 @@ ok( $file_is_ready, 'write() can write a file' );
 local *IN;
 
 SKIP: {
-	skip('cannot write files, some tests difficult', 3) unless $file_is_ready;
+    skip('cannot write files, some tests difficult', 3) unless $file_is_ready;
 
-	# set this file to read-only
-	chmod 0444, 'eplist';
+    # set this file to read-only
+    chmod 0444, 'eplist';
 
-	SKIP: {
-	    skip("cannot write readonly files", 1) if -w 'eplist';
+    SKIP: {
+        skip("cannot write readonly files", 1) if -w 'eplist';
 
-	    eval { ExtUtils::Packlist::write({}, 'eplist') };
-	    like( $@, qr/Can't open file/, 'write() should croak on open failure' );
-	}
+        eval { ExtUtils::Packlist::write({}, 'eplist') };
+        like( $@, qr/Can't open file/, 'write() should croak on open failure' );
+    }
 
-	#'now set it back (tick here fixes vim syntax highlighting ;)
-	chmod 0777, 'eplist';
+    #'now set it back (tick here fixes vim syntax highlighting ;)
+    chmod 0777, 'eplist';
 
-	# and some test data to be read
-	$pl->{data} = {
-		single => 1,
-		hash => {
-			foo => 'bar',
-			baz => 'bup',
-		},
-		'/./abc' => '',
-	};
-	eval { ExtUtils::Packlist::write($pl, 'eplist') };
-	is( $@, '', 'write() should normally succeed' );
-	is( $pl->{packfile}, 'eplist', 'write() should set packfile name' );
+    # and some test data to be read
+    $pl->{data} = {
+        single => 1,
+        hash => {
+            foo => 'bar',
+            baz => 'bup',
+        },
+        '/./abc' => '',
+    };
+    eval { ExtUtils::Packlist::write($pl, 'eplist') };
+    is( $@, '', 'write() should normally succeed' );
+    is( $pl->{packfile}, 'eplist', 'write() should set packfile name' );
 
-	$file_is_ready = open(IN, 'eplist');
+    $file_is_ready = open(IN, 'eplist');
 }
 
 
@@ -123,59 +123,58 @@ like( $@, qr/^Can't open file/, 'read() should croak with bad packfile name' );
 
 # and more read() tests
 SKIP: {
-	skip("cannot open file for reading: $!", 5) unless $file_is_ready;
-	my $file = do { local $/ = <IN> };
+    skip("cannot open file for reading: $!", 5) unless $file_is_ready;
+    my $file = do { local $/ = <IN> };
 
-	like( $file, qr/single\n/, 'key with value should be available' );
-	like( $file, qr!/\./abc\n!, 'key with no value should also be present' );
-	like( $file, qr/hash.+baz=bup/, 'key with hash value should be present' );
-	like( $file, qr/hash.+foo=bar/, 'second embedded hash value should appear');
-	close IN;
+    like( $file, qr/single\n/, 'key with value should be available' );
+    like( $file, qr!/\./abc\n!, 'key with no value should also be present' );
+    like( $file, qr/hash.+baz=bup/, 'key with hash value should be present' );
+    like( $file, qr/hash.+foo=bar/, 'second embedded hash value should appear');
+    close IN;
 
-	eval{ ExtUtils::Packlist::read($pl, 'eplist') };
-	is( $@, '', 'read() should normally succeed' );
-	is( $pl->{data}{single}, undef, 'single keys should have undef value' );
-	is( ref($pl->{data}{hash}), 'HASH', 'multivalue keys should become hashes');
+    eval{ ExtUtils::Packlist::read($pl, 'eplist') };
+    is( $@, '', 'read() should normally succeed' );
+    is( $pl->{data}{single}, undef, 'single keys should have undef value' );
+    is( ref($pl->{data}{hash}), 'HASH', 'multivalue keys should become hashes');
 
-	is( $pl->{data}{hash}{foo}, 'bar', 'hash values should be set' );
-	ok( exists $pl->{data}{'/abc'}, 'read() should resolve /./ to / in keys' );
+    is( $pl->{data}{hash}{foo}, 'bar', 'hash values should be set' );
+    ok( exists $pl->{data}{'/abc'}, 'read() should resolve /./ to / in keys' );
 
-	# give validate a valid and an invalid file to find
-	$pl->{data} = {
-		eplist => 1,
-		fake => undef,
-	};
+    # give validate a valid and an invalid file to find
+    $pl->{data} = {
+        eplist => 1,
+        fake => undef,
+    };
 
-	is( ExtUtils::Packlist::validate($pl), 1,
-		'validate() should find missing files' );
-	ExtUtils::Packlist::validate($pl, 1);
-	ok( !exists $pl->{data}{fake},
-		'validate() should remove missing files when prompted' );
+    is( ExtUtils::Packlist::validate($pl), 1,
+            'validate() should find missing files' );
+    ExtUtils::Packlist::validate($pl, 1);
+    ok( !exists $pl->{data}{fake},
+        'validate() should remove missing files when prompted' );
 
-	# one more new() test, to see if it calls read() successfully
-	$pl = ExtUtils::Packlist->new('eplist');
+    # one more new() test, to see if it calls read() successfully
+    $pl = ExtUtils::Packlist->new('eplist');
 }
 
 
 # packlist_file, $pl should be set from write test
 is( ExtUtils::Packlist::packlist_file({ packfile => 'pl' }), 'pl',
-	'packlist_file() should fetch packlist from passed hash' );
+    'packlist_file() should fetch packlist from passed hash' );
 is( ExtUtils::Packlist::packlist_file($pl), 'eplist',
-	'packlist_file() should fetch packlist from ExtUtils::Packlist object' );
+    'packlist_file() should fetch packlist from ExtUtils::Packlist object' );
 
 my $w  = 0;
 BEGIN {
-	# Call mkfh at BEGIN time, to make sure it does not trigger "Used
-	# once" warnings.
-	$SIG{__WARN__} = sub { ++$w; warn $_[0] };
-	ExtUtils::Packlist::mkfh();
-	
+    # Call mkfh at BEGIN time, to make sure it does not trigger "Used
+    # once" warnings.
+    $SIG{__WARN__} = sub { ++$w; warn $_[0] };
+    ExtUtils::Packlist::mkfh();
 }
 INIT {
-	is $w, undef, '[perl #107410] no warnings from BEGIN-time mkfh';
-	delete $SIG{__WARN__};
+    is $w, undef, '[perl #107410] no warnings from BEGIN-time mkfh';
+    delete $SIG{__WARN__};
 }
 
 END {
-	1 while unlink qw( eplist );
+    1 while unlink qw( eplist );
 }

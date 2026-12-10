@@ -10,7 +10,7 @@ use File::Basename;
 use MakeMaker::Test::Utils;
 
 my %Files = (
-             'Big-Dummy/lib/Big/Dummy.pm'     => <<'END',
+    'Big-Dummy/lib/Big/Dummy.pm'        => <<'END',
 package Big::Dummy;
 
 $VERSION = 0.02;
@@ -24,7 +24,7 @@ Big::Dummy - Try "our" hot dog's
 1;
 END
 
-             'Big-Dummy/Makefile.PL'          => <<'END',
+    'Big-Dummy/Makefile.PL'             => <<'END',
 use ExtUtils::MakeMaker;
 
 # This will interfere with the PREREQ_PRINT tests.
@@ -41,7 +41,7 @@ WriteMakefile(
 );
 END
 
-             'Big-Dummy/bin/program'          => <<'END',
+    'Big-Dummy/bin/program'             => <<'END',
 #!/usr/bin/perl -w
 
 =head1 NAME
@@ -53,14 +53,14 @@ program - this is a program
 1;
 END
 
-             'Big-Dummy/t/compile.t'          => <<'END',
+    'Big-Dummy/t/compile.t'             => <<'END',
 print "1..2\n";
 
 print eval "use Big::Dummy; 1;" ? "ok 1\n" : "not ok 1\n";
 print "ok 2 - TEST_VERBOSE\n";
 END
 
-             'Big-Dummy/Liar/t/sanity.t'      => <<'END',
+    'Big-Dummy/Liar/t/sanity.t'         => <<'END',
 print "1..3\n";
 
 print eval "use Big::Dummy; 1;" ? "ok 1\n" : "not ok 1\n";
@@ -68,22 +68,21 @@ print eval "use Big::Liar; 1;" ? "ok 2\n" : "not ok 2\n";
 print "ok 3 - TEST_VERBOSE\n";
 END
 
-             'Big-Dummy/Liar/lib/Big/Liar.pm' => <<'END',
+    'Big-Dummy/Liar/lib/Big/Liar.pm'    => <<'END',
 package Big::Liar;
 
 $VERSION = 0.01;
 
 1;
 END
-
-             'Big-Dummy/Liar/Makefile.PL'     => <<'END',
+    'Big-Dummy/Liar/Makefile.PL'        => <<'END',
 use ExtUtils::MakeMaker;
 
 my $mm = WriteMakefile(
-              NAME => 'Big::Liar',
-              VERSION_FROM => 'lib/Big/Liar.pm',
-              _KEEP_AFTER_FLUSH => 1
-             );
+    NAME => 'Big::Liar',
+    VERSION_FROM => 'lib/Big/Liar.pm',
+    _KEEP_AFTER_FLUSH => 1
+);
 
 print "Big::Liar's vars\n";
 foreach my $key (qw(INST_LIB INST_ARCHLIB)) {
@@ -91,7 +90,7 @@ foreach my $key (qw(INST_LIB INST_ARCHLIB)) {
 }
 END
 
-             'Big-Dummy/lib/Dummy/Split.pm'     => <<'END',
+    'Big-Dummy/lib/Dummy/Split.pm'      => <<'END',
 package Dummy::Split;
 $VERSION = 0.02;
 use AutoLoader 'AUTOLOAD';

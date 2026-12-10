@@ -17,10 +17,10 @@ my $make;
 BEGIN {
     $make = make_run();
     if (!$make) {
-	plan skip_all => "make isn't available";
+        plan skip_all => "make isn't available";
     }
     else {
-	plan tests => 15;
+        plan tests => 15;
     }
 }
 
@@ -54,13 +54,13 @@ delete @ENV{qw(PREFIX LIB MAKEFLAGS)};
     }
 
     ok( chdir('Big-Dummy'), "chdir'd to Big-Dummy" ) ||
-      diag("chdir failed: $!");
+        diag("chdir failed: $!");
 
     my @mpl_out = run(qq{"$perl" Makefile.PL "PREFIX=../dummy-install"});
     END { rmtree '../dummy-install'; }
 
     cmp_ok( $?, '==', 0, 'Makefile.PL exited with zero' ) ||
-      diag(@mpl_out);
+        diag(@mpl_out);
 
     END { unlink makefile_name(), makefile_backup() }
 }
@@ -70,7 +70,7 @@ delete @ENV{qw(PREFIX LIB MAKEFLAGS)};
 {
     my $make_out = run($make);
     is( $?, 0, 'make ran ok' ) ||
-      diag($make_out);
+        diag($make_out);
 }
 
 
@@ -85,14 +85,14 @@ delete @ENV{qw(PREFIX LIB MAKEFLAGS)};
     ok( -r '../dummy-install',     '  install dir created' );
     my %files = ();
     find( sub {
-              # do it case-insensitive for non-case preserving OSs
-              my $file = lc $_;
+        # do it case-insensitive for non-case preserving OSs
+        my $file = lc $_;
 
-              # VMS likes to put dots on the end of things that don't have them.
-              $file =~ s/\.$// if $Is_VMS;
+        # VMS likes to put dots on the end of things that don't have them.
+        $file =~ s/\.$// if $Is_VMS;
 
-              $files{$file} = $File::Find::name;
-          }, '../dummy-install' );
+        $files{$file} = $File::Find::name;
+    }, '../dummy-install' );
     ok( $files{'dummy.pm'},     '  Dummy.pm installed' );
     ok( $files{'liar.pm'},      '  Liar.pm installed'  );
     ok( $files{'program'},      '  program installed'  );

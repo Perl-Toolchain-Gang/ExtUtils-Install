@@ -260,16 +260,16 @@ FAKE
 
     # files
     $ei->{goodmod} = {
-            packlist => {
-                    ($Config{man1direxp} ?
-                        (File::Spec->catdir($Config{man1direxp}, 'foo') => 1) :
-                            ()),
-                    ($Config{man3direxp} ?
-                        (File::Spec->catdir($Config{man3direxp}, 'bar') => 1) :
-                            ()),
-                    File::Spec->catdir($prefix, 'foobar') => 1,
-                    foobaz  => 1,
-            },
+        packlist => {
+            ($Config{man1direxp} ?
+                (File::Spec->catdir($Config{man1direxp}, 'foo') => 1) :
+                    ()),
+            ($Config{man3direxp} ?
+                (File::Spec->catdir($Config{man3direxp}, 'bar') => 1) :
+                    ()),
+            File::Spec->catdir($prefix, 'foobar') => 1,
+            foobaz  => 1,
+        },
     };
 
     eval { $ei->files('badmod') };
@@ -280,7 +280,7 @@ FAKE
     my @files;
     SKIP: {
         skip('no man directory man1dir on this system', 2)
-          unless $Config{man1direxp};
+            unless $Config{man1direxp};
         @files = $ei->files('goodmod', 'doc', $Config{man1direxp});
         is( scalar @files, 1, '... should find doc file under given dir' );
         is( (grep { /foo$/ } @files), 1, '... checking file name' );
@@ -316,14 +316,14 @@ FAKE
 
     # directory_tree
     my $expectdirs =
-           ($mandirs == 2) &&
-           (dirname($Config{man1direxp}) eq dirname($Config{man3direxp}))
-           ? 3 : 2;
+        ($mandirs == 2) &&
+        (dirname($Config{man1direxp}) eq dirname($Config{man3direxp}))
+        ? 3 : 2;
 
     SKIP: {
         skip('no man directories on this system', 1) unless $mandirs;
         @dirs = $ei->directory_tree('goodmod', 'doc', $Config{man1direxp} ?
-           dirname($Config{man1direxp}) : dirname($Config{man3direxp}));
+            dirname($Config{man1direxp}) : dirname($Config{man3direxp}));
         is( scalar @dirs, $expectdirs,
             'directory_tree() should report intermediate dirs to those requested' );
     }
@@ -331,8 +331,8 @@ FAKE
     my $fakepak = Fakepak->new(102);
 
     $ei->{yesmod} = {
-            version         => 101,
-            packlist        => $fakepak,
+        version         => 101,
+        packlist        => $fakepak,
     };
 
     # these should all croak
@@ -344,15 +344,15 @@ FAKE
 
     # validate
     is( $ei->validate('yesmod'), 'validated',
-            'validate() should return results of packlist validate() call' );
+        'validate() should return results of packlist validate() call' );
 
     # packlist
     is( ${ $ei->packlist('yesmod') }, 102,
-            'packlist() should report installed mod packlist' );
+        'packlist() should report installed mod packlist' );
 
     # version
     is( $ei->version('yesmod'), 101,
-            'version() should report installed mod version' );
+        'version() should report installed mod version' );
 
 } # End of block enclosing tempdir
 
