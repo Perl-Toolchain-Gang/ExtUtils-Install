@@ -16,7 +16,7 @@ my $DOSISH = ($^O =~ /^(MSWin\d\d|os2|dos|mint)$/);
 require VMS::Filespec if $Is_VMS;
 
 our $VERSION = '2.22';
-$VERSION = eval $VERSION;
+$VERSION =~ tr/_//d;
 
 sub _is_prefix {
     my ($self, $path, $prefix) = @_;

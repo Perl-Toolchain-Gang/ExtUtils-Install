@@ -5,7 +5,7 @@ use Carp qw();
 use Config;
 our $Relocations;
 our $VERSION = '2.22';
-$VERSION = eval $VERSION;
+$VERSION =~ tr/_//d;
 
 =begin _undocumented
 
