@@ -20,6 +20,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v1
+      - name: Install modules for the POD tests
+        run: sudo apt-get update && sudo apt-get install -y libtest-pod-perl libtest-pod-coverage-perl
       - name: perl -V
         run: perl -V
       - name: Makefile.PL
