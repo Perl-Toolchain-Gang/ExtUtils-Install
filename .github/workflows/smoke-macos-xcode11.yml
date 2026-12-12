@@ -12,14 +12,39 @@ env:
     PERL_SKIP_TTY_TEST: 1
 
 jobs:
+  perl-versions:
+    name: list perl versions
+    runs-on: ubuntu-latest
+    outputs:
+      perl-versions: ${{ steps.list.outputs.perl-versions }}
+
+    steps:
+      - id: list
+        uses: perl-actions/perl-versions@v2
+        with:
+          since-perl: "5.8"
+          target: macos
+
   perl:
+    name: "macos ${{ matrix.perl-version }}"
+    needs: [perl-versions]
 
     runs-on: macos-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        perl-version: ${{ fromJSON(needs.perl-versions.outputs.perl-versions) }}
 
     steps:
       - uses: actions/checkout@master
         with:
             fetch-depth: 10
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: ${{ matrix.perl-version }}
+      - name: perl -V
+        run: perl -V
       - name: Configure
         run: |
             export SDK=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.15.sdk
