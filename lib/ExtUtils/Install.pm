@@ -22,13 +22,13 @@ ExtUtils::Install - install files from here to there
 
 =head1 SYNOPSIS
 
-  use ExtUtils::Install;
+    use ExtUtils::Install;
 
-  install({ 'blib/lib' => 'some/install/dir' } );
+    install({ 'blib/lib' => 'some/install/dir' } );
 
-  uninstall($packlist);
+    uninstall($packlist);
 
-  pm_to_blib({ 'lib/Foo/Bar.pm' => 'blib/lib/Foo/Bar.pm' });
+    pm_to_blib({ 'lib/Foo/Bar.pm' => 'blib/lib/Foo/Bar.pm' });
 
 =head1 VERSION
 
@@ -37,7 +37,7 @@ ExtUtils::Install - install files from here to there
 =cut
 
 our $VERSION = '2.22';  # <-- do not forget to update the POD section just above this line!
-$VERSION = eval $VERSION;
+$VERSION =~ tr/_//d;
 
 =pod
 
@@ -56,7 +56,7 @@ removing an old DLL does not impact programs using the new one, but if
 a new DLL cannot be installed properly until reboot then anything
 depending on it must wait. The package variable
 
-  $ExtUtils::Install::MUST_REBOOT
+    $ExtUtils::Install::MUST_REBOOT
 
 is used to store this status.
 
@@ -99,9 +99,9 @@ my $Inc_uninstall_warn_handler;
 my $INSTALL_ROOT = $ENV{PERL_INSTALL_ROOT};
 my $INSTALL_QUIET = $ENV{PERL_INSTALL_QUIET};
 $INSTALL_QUIET = 1
-  if (!exists $ENV{PERL_INSTALL_QUIET} and
-      defined $ENV{MAKEFLAGS} and
-      $ENV{MAKEFLAGS} =~ /\b(s|silent|quiet)\b/);
+    if (!exists $ENV{PERL_INSTALL_QUIET} and
+        defined $ENV{MAKEFLAGS} and
+        $ENV{MAKEFLAGS} =~ /\b(s|silent|quiet)\b/);
 
 my $Curdir = File::Spec->curdir;
 
@@ -182,7 +182,7 @@ If $moan is true then returns 0 on error and warns instead of dies.
     sub _move_file_at_boot { #XXX OS-SPECIFIC
         my ( $file, $target, $moan  )= @_;
         _confess("Panic: Can't _move_file_at_boot on this platform!")
-             unless _CanMoveAtBoot;
+            unless _CanMoveAtBoot;
 
         my $descr= ref $target
                     ? "'$file' for deletion"
@@ -241,9 +241,9 @@ these cases this routine finds a tempfile name that it can either rename
 the file out of the way or use as a proxy for the install so that the
 rename can happen later (at reboot).
 
-  $file : the file to remove.
-  $tryhard : should advanced tricks be used for deletion
-  $installing : we are not merely deleting but we want to overwrite
+    $file : the file to remove.
+    $tryhard : should advanced tricks be used for deletion
+    $installing : we are not merely deleting but we want to overwrite
 
 When $tryhard is not true if the unlink fails its fatal. When $tryhard
 is true then the file is attempted to be renamed. The renamed file is
@@ -277,7 +277,7 @@ sub _unlink_or_rename { #XXX OS-SPECIFIC
     my $error="$!";
 
     _choke("Cannot unlink '$file': $!")
-          unless _CanMoveAtBoot && $tryhard;
+        unless _CanMoveAtBoot && $tryhard;
 
     my $tmp= "AAA";
     ++$tmp while -e "$file.$tmp";
@@ -296,7 +296,7 @@ sub _unlink_or_rename { #XXX OS-SPECIFIC
         return $file;
     } elsif ( $installing ) {
         _warnonce("Rename failed: $!. Scheduling '$tmp'\nfor".
-             " installation as '$file' at reboot.\n");
+            " installation as '$file' at reboot.\n");
         _move_file_at_boot( $tmp, $file );
         return $tmp;
     } else {
@@ -376,7 +376,7 @@ Abstract a -w check that tries to use POSIX::access() if possible.
         my $dir=shift;
         unless (defined $has_posix) {
             $has_posix = (!_Is_cygwin && !_Is_Win32
-             && eval { local $^W; require POSIX; 1} ) || 0;
+                && eval { local $^W; require POSIX; 1} ) || 0;
         }
         if ($has_posix) {
             return POSIX::access($dir, POSIX::W_OK());
@@ -424,7 +424,7 @@ sub _can_write_dir {
         else {
             $dir = File::Spec->catdir(@dirs);
             $dir = File::Spec->catpath($vol,$dir,'')
-                    if defined $vol and length $vol;
+                if defined $vol and length $vol;
         }
         next if ( $dir eq $path );
         if ( ! -e $dir ) {
@@ -918,17 +918,17 @@ Returns 0 if there is not.
 =cut
 
 sub directory_not_empty ($) {
-  my($dir) = @_;
-  my $files = 0;
-  require File::Find;
-  File::Find::find(sub {
-           return if $_ eq ".exists";
-           if (-f) {
-             $File::Find::prune++;
-             $files = 1;
-           }
-       }, $dir);
-  return $files;
+    my($dir) = @_;
+    my $files = 0;
+    require File::Find;
+    File::Find::find(sub {
+        return if $_ eq ".exists";
+        if (-f) {
+            $File::Find::prune++;
+            $files = 1;
+        }
+    }, $dir);
+    return $files;
 }
 
 =head2 install_default
@@ -955,35 +955,35 @@ Consider its use discouraged.
 =cut
 
 sub install_default {
-  @_ < 2 or _croak("install_default should be called with 0 or 1 argument");
-  my $FULLEXT = @_ ? shift : $ARGV[0];
-  defined $FULLEXT or die "Do not know to where to write install log";
-  my $INST_LIB = File::Spec->catdir($Curdir,"blib","lib");
-  my $INST_ARCHLIB = File::Spec->catdir($Curdir,"blib","arch");
-  my $INST_BIN = File::Spec->catdir($Curdir,'blib','bin');
-  my $INST_SCRIPT = File::Spec->catdir($Curdir,'blib','script');
-  my $INST_MAN1DIR = File::Spec->catdir($Curdir,'blib','man1');
-  my $INST_MAN3DIR = File::Spec->catdir($Curdir,'blib','man3');
+    @_ < 2 or _croak("install_default should be called with 0 or 1 argument");
+    my $FULLEXT = @_ ? shift : $ARGV[0];
+    defined $FULLEXT or die "Do not know to where to write install log";
+    my $INST_LIB = File::Spec->catdir($Curdir,"blib","lib");
+    my $INST_ARCHLIB = File::Spec->catdir($Curdir,"blib","arch");
+    my $INST_BIN = File::Spec->catdir($Curdir,'blib','bin');
+    my $INST_SCRIPT = File::Spec->catdir($Curdir,'blib','script');
+    my $INST_MAN1DIR = File::Spec->catdir($Curdir,'blib','man1');
+    my $INST_MAN3DIR = File::Spec->catdir($Curdir,'blib','man3');
 
-  my @INST_HTML;
-  if($Config{installhtmldir}) {
-      my $INST_HTMLDIR = File::Spec->catdir($Curdir,'blib','html');
-      @INST_HTML = ($INST_HTMLDIR => $Config{installhtmldir});
-  }
+    my @INST_HTML;
+    if($Config{installhtmldir}) {
+        my $INST_HTMLDIR = File::Spec->catdir($Curdir,'blib','html');
+        @INST_HTML = ($INST_HTMLDIR => $Config{installhtmldir});
+    }
 
-  install({
-           read => "$Config{sitearchexp}/auto/$FULLEXT/.packlist",
-           write => "$Config{installsitearch}/auto/$FULLEXT/.packlist",
-           $INST_LIB => (directory_not_empty($INST_ARCHLIB)) ?
-                         $Config{installsitearch} :
-                         $Config{installsitelib},
-           $INST_ARCHLIB => $Config{installsitearch},
-           $INST_BIN => $Config{installbin} ,
-           $INST_SCRIPT => $Config{installscript},
-           $INST_MAN1DIR => $Config{installman1dir},
-           $INST_MAN3DIR => $Config{installman3dir},
-       @INST_HTML,
-          },1,0,0);
+    install({
+        read => "$Config{sitearchexp}/auto/$FULLEXT/.packlist",
+        write => "$Config{installsitearch}/auto/$FULLEXT/.packlist",
+        $INST_LIB => (directory_not_empty($INST_ARCHLIB)) ?
+                      $Config{installsitearch} :
+                      $Config{installsitelib},
+        $INST_ARCHLIB => $Config{installsitearch},
+        $INST_BIN => $Config{installbin} ,
+        $INST_SCRIPT => $Config{installscript},
+        $INST_MAN1DIR => $Config{installman1dir},
+        $INST_MAN3DIR => $Config{installman3dir},
+        @INST_HTML,
+    },1,0,0);
 }
 
 
@@ -1095,7 +1095,7 @@ sub inc_uninstall {
             eval {
                 die "Fake die for testing"
                     if $ExtUtils::Install::Testing and
-                       ucase(File::Spec->canonpath($ExtUtils::Install::Testing)) eq ucase($targetfile);
+                        ucase(File::Spec->canonpath($ExtUtils::Install::Testing)) eq ucase($targetfile);
                 forceunlink($targetfile,'tryhard');
                 $results->{uninstall}{$targetfile} = $filepath;
                 1;
@@ -1123,16 +1123,15 @@ Filter $src using $cmd into $dest.
 
 sub run_filter {
     my ($cmd, $src, $dest) = @_;
-    local(*CMD, *SRC);
-    open(CMD, "|$cmd >$dest") || die "Cannot fork: $!";
-    open(SRC, $src)           || die "Cannot open $src: $!";
+    open(my $CMD, "|-", "$cmd >$dest") || die "Cannot fork: $!";
+    open(my $SRC, $src)           || die "Cannot open $src: $!";
     my $buf;
     my $sz = 1024;
-    while (my $len = sysread(SRC, $buf, $sz)) {
-        syswrite(CMD, $buf, $len);
+    while (my $len = sysread($SRC, $buf, $sz)) {
+        syswrite($CMD, $buf, $len);
     }
-    close SRC;
-    close CMD or die "Filter command '$cmd' failed for $src";
+    close $SRC;
+    close $CMD or die "Filter command '$cmd' failed for $src";
 }
 
 =head2 pm_to_blib

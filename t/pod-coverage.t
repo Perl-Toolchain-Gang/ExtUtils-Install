@@ -1,15 +1,10 @@
 #!perl -T
 use strict;
+use warnings;
 
 BEGIN {
-    if( $ENV{PERL_CORE} ) {
-        @INC = ('../../lib', '../lib', 'lib');
-    }
-    else {
-        unshift @INC, 't/lib';
-    }
+    unshift @INC, 't/lib';
 }
-chdir 't';
 
 use Test::More;
 

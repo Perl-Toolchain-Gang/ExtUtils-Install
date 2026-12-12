@@ -16,7 +16,7 @@ my $DOSISH = ($^O =~ /^(MSWin\d\d|os2|dos|mint)$/);
 require VMS::Filespec if $Is_VMS;
 
 our $VERSION = '2.22';
-$VERSION = eval $VERSION;
+$VERSION =~ tr/_//d;
 
 sub _is_prefix {
     my ($self, $path, $prefix) = @_;
@@ -208,8 +208,8 @@ sub _module_name {
     my($file, $orig_module) = @_;
 
     my $module = '';
-    if (open PACKFH, $file) {
-        while (<PACKFH>) {
+    if (open my $PACKFH, $file) {
+        while (<$PACKFH>) {
             if (/package\s+(\S+)\s*;/) {
                 my $pack = $1;
                 # Make a sanity check, that lower case $module
@@ -221,11 +221,11 @@ sub _module_name {
                 }
             }
         }
-        close PACKFH;
+        close $PACKFH;
     }
 
     print STDERR "Couldn't figure out the package name for $file\n"
-      unless $module;
+        unless $module;
 
     return $module;
 }
@@ -253,8 +253,8 @@ sub files {
     my (@files);
     foreach my $file (keys(%{$self->{$module}{packlist}})) {
         push(@files, $file)
-          if ($self->_is_type($file, $type) &&
-              $self->_is_under($file, @under));
+            if ($self->_is_type($file, $type) &&
+                $self->_is_under($file, @under));
     }
     return(@files);
 }
@@ -326,15 +326,15 @@ ExtUtils::Installed - Inventory management of installed modules
 
 =head1 SYNOPSIS
 
-   use ExtUtils::Installed;
-   my ($inst) = ExtUtils::Installed->new( skip_cwd => 1 );
-   my (@modules) = $inst->modules();
-   my (@missing) = $inst->validate("DBI");
-   my $all_files = $inst->files("DBI");
-   my $files_below_usr_local = $inst->files("DBI", "all", "/usr/local");
-   my $all_dirs = $inst->directories("DBI");
-   my $dirs_below_usr_local = $inst->directory_tree("DBI", "prog");
-   my $packlist = $inst->packlist("DBI");
+    use ExtUtils::Installed;
+    my ($inst) = ExtUtils::Installed->new( skip_cwd => 1 );
+    my (@modules) = $inst->modules();
+    my (@missing) = $inst->validate("DBI");
+    my $all_files = $inst->files("DBI");
+    my $files_below_usr_local = $inst->files("DBI", "all", "/usr/local");
+    my $all_dirs = $inst->directories("DBI");
+    my $dirs_below_usr_local = $inst->directory_tree("DBI", "prog");
+    my $packlist = $inst->packlist("DBI");
 
 =head1 DESCRIPTION
 
@@ -382,7 +382,7 @@ pass that in.
 
     my $yoda_cfg  = get_fake_config('yoda');
     my $yoda_inst =
-               ExtUtils::Installed->new(config_override=>$yoda_cfg);
+        ExtUtils::Installed->new(config_override=>$yoda_cfg);
 
 Similarly, the parameter C<inc_override> may be a reference to an
 array which is used in place of the default module search paths
@@ -399,7 +399,7 @@ The parameter C<extra_libs> can be used to specify B<additional> paths to
 search for installed modules. For instance
 
     my $installed =
-             ExtUtils::Installed->new(extra_libs=>["/my/lib/path"]);
+        ExtUtils::Installed->new(extra_libs=>["/my/lib/path"]);
 
 This should only be necessary if F</my/lib/path> is not in PERL5LIB.
 

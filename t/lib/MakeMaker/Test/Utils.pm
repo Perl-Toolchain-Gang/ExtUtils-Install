@@ -10,12 +10,13 @@ our @ISA = qw(Exporter);
 our $Is_VMS   = $^O eq 'VMS';
 our $Is_MacOS = $^O eq 'MacOS';
 
-our @EXPORT = qw(which_perl perl_lib makefile_name makefile_backup
-                 make make_run run make_macro calibrate_mtime
-                 have_compiler slurp
-                 $Is_VMS $Is_MacOS
-                 run_ok
-                );
+our @EXPORT = qw(
+    which_perl perl_lib makefile_name makefile_backup
+    make make_run run make_macro calibrate_mtime
+    have_compiler slurp
+    $Is_VMS $Is_MacOS
+    run_ok
+);
 
 
 # Setup the code to clean out %ENV
@@ -61,25 +62,25 @@ MakeMaker::Test::Utils - Utility routines for testing MakeMaker
 
 =head1 SYNOPSIS
 
-  use MakeMaker::Test::Utils;
+    use MakeMaker::Test::Utils;
 
-  my $perl     = which_perl;
-  perl_lib;
+    my $perl     = which_perl;
+    perl_lib;
 
-  my $makefile      = makefile_name;
-  my $makefile_back = makefile_backup;
+    my $makefile      = makefile_name;
+    my $makefile_back = makefile_backup;
 
-  my $make          = make;
-  my $make_run      = make_run;
-  make_macro($make, $targ, %macros);
+    my $make          = make;
+    my $make_run      = make_run;
+    make_macro($make, $targ, %macros);
 
-  my $mtime         = calibrate_mtime;
+    my $mtime         = calibrate_mtime;
 
-  my $out           = run($cmd);
+    my $out           = run($cmd);
 
-  my $have_compiler = have_compiler();
+    my $have_compiler = have_compiler();
 
-  my $text          = slurp($filename);
+    my $text          = slurp($filename);
 
 
 =head1 DESCRIPTION
@@ -95,7 +96,7 @@ The following are exported by default.
 
 =item B<which_perl>
 
-  my $perl = which_perl;
+    my $perl = which_perl;
 
 Returns a path to perl which is safe to use in a command line, no
 matter where you chdir to.
@@ -117,8 +118,8 @@ sub which_perl {
 
         # When building in the core, *don't* go off and find
         # another perl
-        die "Can't find a perl to use (\$^X=$^X), (\$perlpath=$perlpath)" 
-          if $ENV{PERL_CORE};
+        die "Can't find a perl to use (\$^X=$^X), (\$perlpath=$perlpath)"
+            if $ENV{PERL_CORE};
 
         foreach my $path (File::Spec->path) {
             $perlpath = File::Spec->catfile($path, $perl);
@@ -131,7 +132,7 @@ sub which_perl {
 
 =item B<perl_lib>
 
-  perl_lib;
+    perl_lib;
 
 Sets up environment variables so perl can find its libraries.
 Run this before changing directories.
@@ -142,25 +143,25 @@ my $old5lib = $ENV{PERL5LIB};
 my $had5lib = exists $ENV{PERL5LIB};
 sub perl_lib {
     if ($ENV{PERL_CORE}) {
-	# Whilst we'll be running in perl-src/cpan/$distname/t/
-	# instead of blib, our code will be copied with all the other code to
-	# the top-level library.
-	# $ENV{PERL5LIB} will be set with this, but (by default) it's a relative
-	# path.
-	$ENV{PERL5LIB} = join $Config{path_sep}, map {
-	    File::Spec->rel2abs($_) } split quotemeta($Config{path_sep}), $ENV{PERL5LIB};
-	@INC = map { File::Spec->rel2abs($_) } @INC;
+        # Whilst we'll be running in perl-src/cpan/$distname/t/
+        # instead of blib, our code will be copied with all the other code to
+        # the top-level library.
+        # $ENV{PERL5LIB} will be set with this, but (by default) it's a relative
+        # path.
+        $ENV{PERL5LIB} = join $Config{path_sep}, map {
+            File::Spec->rel2abs($_) } split quotemeta($Config{path_sep}), $ENV{PERL5LIB};
+        @INC = map { File::Spec->rel2abs($_) } @INC;
     } else {
-	my $lib = 'blib/lib';
-	$lib = File::Spec->rel2abs($lib);
-	my @libs = ($lib);
-	push @libs, $ENV{PERL5LIB} if exists $ENV{PERL5LIB};
-	$ENV{PERL5LIB} = join($Config{path_sep}, @libs);
-	unshift @INC, $lib;
+        my $lib = 'blib/lib';
+        $lib = File::Spec->rel2abs($lib);
+        my @libs = ($lib);
+        push @libs, $ENV{PERL5LIB} if exists $ENV{PERL5LIB};
+        $ENV{PERL5LIB} = join($Config{path_sep}, @libs);
+        unshift @INC, $lib;
     }
 }
 
-END { 
+END {
     if( $had5lib ) {
         $ENV{PERL5LIB} = $old5lib;
     }
@@ -172,7 +173,7 @@ END {
 
 =item B<makefile_name>
 
-  my $makefile = makefile_name;
+    my $makefile = makefile_name;
 
 MakeMaker doesn't always generate 'Makefile'.  It returns what it
 should generate.
@@ -181,11 +182,11 @@ should generate.
 
 sub makefile_name {
     return $Is_VMS ? 'Descrip.MMS' : 'Makefile';
-}   
+}
 
 =item B<makefile_backup>
 
-  my $makefile_old = makefile_backup;
+    my $makefile_old = makefile_backup;
 
 Returns the name MakeMaker will use for a backup of the current
 Makefile.
@@ -199,7 +200,7 @@ sub makefile_backup {
 
 =item B<make>
 
-  my $make = make;
+    my $make = make;
 
 Returns a good guess at the make to run.
 
@@ -215,7 +216,7 @@ sub make {
 
 =item B<make_run>
 
-  my $make_run = make_run;
+    my $make_run = make_run;
 
 Returns the make to run as with make() plus any necessary switches.
 
@@ -236,8 +237,8 @@ sub make_run {
 Returns the command necessary to run $make on the given $target using
 the given %macros.
 
-  my $make_test_verbose = make_macro(make_run(), 'test', 
-                                     TEST_VERBOSE => 1);
+    my $make_test_verbose = make_macro(make_run(), 'test',
+                                       TEST_VERBOSE => 1);
 
 This is important because VMS's make utilities have a completely
 different calling convention than Unix or Windows.
@@ -267,7 +268,7 @@ sub make_macro {
 
 =item B<calibrate_mtime>
 
-  my $mtime = calibrate_mtime;
+    my $mtime = calibrate_mtime;
 
 When building on NFS, file modification times can often lose touch
 with reality.  This returns the mtime of a file which has just been
@@ -286,8 +287,8 @@ sub calibrate_mtime {
 
 =item B<run>
 
-  my $out = run($command);
-  my @out = run($command);
+    my $out = run($command);
+    my @out = run($command);
 
 Runs the given $command as an external program returning at least STDOUT
 as $out.  If possible it will return STDOUT and STDERR combined as you
@@ -300,12 +301,12 @@ sub run {
 
     use ExtUtils::MM;
 
-    # Unix, modern Windows and OS/2 from 5.005_54 up can handle can handle 2>&1 
+    # Unix, modern Windows and OS/2 from 5.005_54 up can handle can handle 2>&1
     # This makes our failure diagnostics nicer to read.
     if( MM->os_flavor_is('Unix')                                   or
         (MM->os_flavor_is('Win32') and !MM->os_flavor_is('Win9x')) or
         ($] > 5.00554 and MM->os_flavor_is('OS/2'))
-      ) {
+    ) {
         return `$cmd 2>&1`;
     }
     else {
@@ -316,7 +317,7 @@ sub run {
 
 =item B<run_ok>
 
-  my @out = run_ok($cmd);
+    my @out = run_ok($cmd);
 
 Like run() but it tests that the result exited normally.
 
@@ -336,7 +337,7 @@ sub run_ok {
 
 =item have_compiler
 
-  $have_compiler = have_compiler;
+    $have_compiler = have_compiler;
 
 Returns true if there is a compiler available for XS builds.
 
@@ -355,10 +356,10 @@ sub have_compiler {
     tie *STDERR, 'TieOut';
 
     eval {
-	require ExtUtils::CBuilder;
-	my $cb = ExtUtils::CBuilder->new;
+        require ExtUtils::CBuilder;
+        my $cb = ExtUtils::CBuilder->new;
 
-	$have_compiler = $cb->have_compiler;
+        $have_compiler = $cb->have_compiler;
     };
 
     return $have_compiler;
@@ -366,7 +367,7 @@ sub have_compiler {
 
 =item slurp
 
-  $contents = slurp($filename);
+    $contents = slurp($filename);
 
 Returns the $contents of $filename.
 
